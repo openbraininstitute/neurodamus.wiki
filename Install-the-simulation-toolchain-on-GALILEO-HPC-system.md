@@ -1,5 +1,5 @@
 Here are the commands to install the neurodamus toolchain on GALILEO
-```
+```bash
 module purge
 module load gcc/12.2.0
 module load intel/oneapi-2022--binary intelmpi/oneapi-2022--binary
@@ -33,7 +33,16 @@ export SONATAREPORT_DIR=$(pwd)/libsonatareport/build/install
 # install neuron with reporting enabled
 git clone https://github.com/neuronsimulator/nrn.git
 python -m pip install --upgrade pip -r nrn/nrn_requirements.txt
-cmake -B nrn/build -S nrn -G Ninja           -DPYTHON_EXECUTABLE=$(which python)           -DCMAKE_INSTALL_PREFIX=$(pwd)/nrn/build/install           -DNRN_ENABLE_MPI=ON           -DNRN_ENABLE_INTERVIEWS=OFF           -DNRN_ENABLE_CORENEURON=ON           -DCMAKE_C_COMPILER=mpicc           -DCMAKE_CXX_COMPILER=mpicxx           -DCORENRN_ENABLE_REPORTING=ON           -DCMAKE_PREFIX_PATH=$SONATAREPORT_DIR
+cmake -B nrn/build -S nrn -G Ninja \
+  -DPYTHON_EXECUTABLE=$(which python) \
+  -DCMAKE_INSTALL_PREFIX=$(pwd)/nrn/build/install \
+  -DNRN_ENABLE_MPI=ON \
+  -DNRN_ENABLE_INTERVIEWS=OFF \
+  -DNRN_ENABLE_CORENEURON=ON \
+  -DCMAKE_C_COMPILER=mpicc \
+  -DCMAKE_CXX_COMPILER=mpicxx \
+  -DCORENRN_ENABLE_REPORTING=ON \
+  -DCMAKE_PREFIX_PATH=$SONATAREPORT_DIR
 cmake --build nrn/build --parallel
 cmake --build nrn/build --target install
 
@@ -59,7 +68,7 @@ cmake --install neurodamus-models/build
 ```
 
 After the installation, users could use this script to submit a simulation job on GALILEO
-```
+```bash
 #!/bin/bash -l
 #SBATCH --job-name="sim_bbp_rat"
 #SBATCH --output=rat-out-bbp-%j.log
