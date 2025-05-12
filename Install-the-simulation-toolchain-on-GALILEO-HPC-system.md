@@ -6,12 +6,9 @@ module load intel/oneapi-2022--binary intelmpi/oneapi-2022--binary
 module load python/3.11.7--gcc--10.2.0
 module load hdf5/1.10.7--intel-oneapi-mpi--2021.4.0--intel--2021.4.0
 module load cmake ninja
-module load py-mpi4py/
 
-cd $HOME
-cd hippocampus
-mkdir hippocampus
-cd hippocampus/
+cd $YOUR_DIR
+
 python -m venv venv
 . ./venv/bin/activate
 python -m pip install --upgrade pip setuptools
@@ -47,7 +44,6 @@ cmake --build nrn/build --parallel
 cmake --build nrn/build --target install
 
 # build h5py with the local hdf5 library
-pip install mpi4py
 CC="mpicc" HDF5_MPI="ON" HDF5_INCLUDEDIR=${HDF5_HOME}/include HDF5_LIBDIR=${HDF5_HOME}/lib pip install --no-cache-dir --no-binary=h5py h5py --no-build-isolation
 
 # install neurodamus
@@ -55,13 +51,13 @@ git clone https://github.com/openbraininstitute/neurodamus.git  && cd neurodamus
 cd ..
 
 # build models 	  
-export PYTHONPATH=/g100/home/userexternal/clupascu/hippocampus/nrn/build/install/lib/python:$PYTHONPATH
+export PYTHONPATH=/g100_work/EIRI_E_LSNMIF/hippocampus/newinstall/hippocampus/nrn/build/install/lib/python:$PYTHONPATH
 export SONATAREPORT_DIR=$(pwd)/libsonatareport/build/install
 export PATH=$(pwd)/nrn/build/install/bin:$PATH
 git clone  https://github.com/openbraininstitute/neurodamus-models.git
 DATADIR=$(python -c "import neurodamus; from pathlib import Path; print(Path(neurodamus.__file__).parent / 'data')")
 export NMODL_PYLIB=/cineca/prod/opt/compilers/python/3.11.7/gcc--10.2.0/lib/libpython3.so
-export NMODLHOME=/g100/home/userexternal/clupascu/hippocampus/nrn/build/install/
+export NMODLHOME=/g100_work/EIRI_E_LSNMIF/hippocampus/newinstall/hippocampus/nrn/build/install/
 VERBOSE=1 CXX=mpiicpc cmake --build neurodamus-models/build
 cmake --install neurodamus-models/build
 ./neurodamus-models/install/bin/special -python
