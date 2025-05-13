@@ -70,7 +70,7 @@ After the installation, users could use this script to submit a simulation job o
 #SBATCH --output=rat-out-bbp-%j.log
 #SBATCH --error=rat-err-bbp-%j.log
 #SBATCH --partition=g100_usr_prod
-#SBATCH --nodes=1
+#SBATCH --nodes=10
 #SBATCH --exclusive
 #SBATCH --ntasks-per-node=48
 #SBATCH --time=01:00:00
@@ -81,11 +81,15 @@ After the installation, users could use this script to submit a simulation job o
 
 
 module purge
-module load profile/base intel/oneapi-2022--binary intelmpi/oneapi-2022--binary intel-oneapi-mpi/2021.4.0 python/3.11.7--gcc--10.2.0 gcc/12.2.0 hdf5/1.10.7--intel-oneapi-mpi--2021.4.0--intel--2021.4.0
+module load gcc/12.2.0
+module load intel/oneapi-2022--binary intelmpi/oneapi-2022--binary
+module load python/3.11.7--gcc--10.2.0
+module load hdf5/1.10.7--intel-oneapi-mpi--2021.4.0--intel--2021.4.0
+module load cmake ninja
 
 
-INSTALL_HOME=/g100/home/userexternal/clupascu/hippocampus
-. ${INSTALL_HOME}/venv/bin/activate
+INSTALL_HOME=/g100_work/EIRI_E_LSNMIF/hippocampus/newinstall/hippocampus
+. ${INSTALL_HOME}/venv/bin/activate 
 
 export PYTHONPATH=$INSTALL_HOME/nrn/build/install/lib/python:$PYTHONPATH
 export PATH=$INSTALL_HOME/nrn/build/install/bin:$PATH
