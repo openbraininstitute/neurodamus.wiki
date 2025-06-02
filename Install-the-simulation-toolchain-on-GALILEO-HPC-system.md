@@ -6,8 +6,7 @@ module load intel/oneapi-2022--binary intelmpi/oneapi-2022--binary
 module load python/3.11.7--gcc--10.2.0
 module load hdf5/1.10.7--intel-oneapi-mpi--2021.4.0--intel--2021.4.0
 module load cmake ninja
-
-cd $YOUR_DIR
+module swap gcc/12.2.0 gcc/10.2.0
 
 python -m venv venv
 . ./venv/bin/activate
@@ -24,6 +23,7 @@ mkdir build && cd build
 cmake -DCMAKE_INSTALL_PREFIX=$(pwd)/install -DCMAKE_BUILD_TYPE=Release -DSONATA_REPORT_ENABLE_SUBMODULES=ON -DSONATA_REPORT_ENABLE_MPI=ON ..
 cmake --build . --parallel
 cmake --build . --target install
+cd ..
 cd ..
 export SONATAREPORT_DIR=$(pwd)/libsonatareport/build/install
 
@@ -51,13 +51,14 @@ git clone https://github.com/openbraininstitute/neurodamus.git  && cd neurodamus
 cd ..
 
 # build models 	  
-export PYTHONPATH=/g100_work/EIRI_E_LSNMIF/hippocampus/newinstall/hippocampus/nrn/build/install/lib/python:$PYTHONPATH
+export PYTHONPATH=$(pwd)/nrn/build/install/lib/python:$PYTHONPATH
 export SONATAREPORT_DIR=$(pwd)/libsonatareport/build/install
 export PATH=$(pwd)/nrn/build/install/bin:$PATH
 git clone  https://github.com/openbraininstitute/neurodamus-models.git
 DATADIR=$(python -c "import neurodamus; from pathlib import Path; print(Path(neurodamus.__file__).parent / 'data')")
 export NMODL_PYLIB=/cineca/prod/opt/compilers/python/3.11.7/gcc--10.2.0/lib/libpython3.so
-export NMODLHOME=/g100_work/EIRI_E_LSNMIF/hippocampus/newinstall/hippocampus/nrn/build/install/
+export NMODLHOME=$(pwd)/nrn/build/install/
+cmake -B neurodamus-models/build -S neurodamus-models/           -DCMAKE_INSTALL_PREFIX=$PWD/neurodamus-models/install           -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON           -DCMAKE_PREFIX_PATH=$SONATAREPORT_DIR           -DNEURODAMUS_CORE_DIR=${DATADIR}           -DNEURODAMUS_MECHANISMS=hippocampus           -DNEURODAMUS_NCX_V5=ON
 VERBOSE=1 CXX=mpiicpc cmake --build neurodamus-models/build
 cmake --install neurodamus-models/build
 ./neurodamus-models/install/bin/special -python
@@ -86,9 +87,9 @@ module load intel/oneapi-2022--binary intelmpi/oneapi-2022--binary
 module load python/3.11.7--gcc--10.2.0
 module load hdf5/1.10.7--intel-oneapi-mpi--2021.4.0--intel--2021.4.0
 module load cmake ninja
+module swap gcc/12.2.0 gcc/10.2.0
 
-
-INSTALL_HOME=/g100_work/EIRI_E_LSNMIF/hippocampus/newinstall/hippocampus
+INSTALL_HOME=/g100_work/EIRI_E_LSNMIF/hippocampus2
 . ${INSTALL_HOME}/venv/bin/activate 
 
 export PYTHONPATH=$INSTALL_HOME/nrn/build/install/lib/python:$PYTHONPATH
